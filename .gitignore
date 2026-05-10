@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+upload_to_github.bat 
+.env 
+node_modules/ 
+upload_to_github.bat 
+.env 
+node_modules/ 

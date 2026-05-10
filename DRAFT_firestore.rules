@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // --- Validation Blueprints ---
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['title', 'desc', 'price', 'category', 'icon', 'color', 'downloadable'])
+        && data.title is string && data.title.size() <= 100
+        && data.desc is string && data.desc.size() <= 1000
+        && data.price is string && data.price.size() <= 50
+        && data.category in ['AI_ASSISTANT', 'WEBSITE', 'APPLICATION', 'VOICE_AI', 'COMPUTER_APP', 'MOBILE_APP']
+        && data.icon is string && data.icon.size() <= 50
+        && data.color is string && data.color.size() <= 30
+        && data.downloadable is bool
+        && (!('demoUrl' in data) || (data.demoUrl is string && data.demoUrl.size() <= 500));
+    }
+
+    function isValidConfig(data) {
+      return data.keys().hasAny(['siteName', 'heroTitle', 'heroSubtitle', 'accentColor', 'contactWhatsApp', 'contactEmail']);
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['productId', 'rating', 'comment', 'userName', 'createdAt'])
+        && data.keys().size() == 5
+        && data.productId is string && data.productId.size() <= 128
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() <= 2000
+        && data.userName is string && data.userName.size() <= 100
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming());
+      allow update: if isValidProduct(incoming());
+      allow delete: if true; // Admin functionality (simplified for this app's current state)
+    }
+
+    match /configs/{configId} {
+      allow read: if true;
+      allow write: if isValidId(configId) && isValidConfig(incoming());
+    }
+
+    match /reviews/{reviewId} {
+      allow list: if true; // Allow querying reviews for a product
+      allow get: if true;
+      allow create: if isValidId(reviewId) 
+                    && isValidReview(incoming())
+                    && exists(/databases/$(database)/documents/products/$(incoming().productId));
+      allow update: if false; // Reviews are immutable in this version
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A tech product or service for sale",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "desc": { "type": "string" },
+        "price": { "type": "string" },
+        "category": { "type": "string", "enum": ["AI_ASSISTANT", "WEBSITE", "APPLICATION", "MOBILE_APP"] },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "downloadable": { "type": "boolean" },
+        "demoUrl": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "salesCount": { "type": "number" },
+        "sellerId": { "type": "string" },
+        "tags": { 
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "desc", "price", "category", "icon", "color", "downloadable"]
+    },
+    "Seller": {
+      "title": "Seller",
+      "description": "A third-party seller on the platform",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "secretCode": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "secretCode", "isActive"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global configuration for the website",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "accentColor": { "type": "string" },
+        "contactWhatsApp": { "type": "string" },
+        "contactEmail": { "type": "string" }
+      }
+    },
+    "Review": {
+      "title": "Review",
+      "description": "User feedback for a product",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "userName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "rating", "comment", "userName"]
+    },
+    "SiteReview": {
+      "title": "SiteReview",
+      "description": "User feedback for the overall website",
+      "type": "object",
+      "properties": {
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "userName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rating", "comment", "userName"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "A promotional event or flash sale",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "discountPercentage": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "bannerColor": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "discountPercentage", "isActive"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of products for the store"
+    },
+    "/configs/{configId}": {
+      "schema": "SiteConfig",
+      "description": "Global configuration settings"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "User reviews for products"
+    },
+    "/site_reviews/{reviewId}": {
+      "schema": "SiteReview",
+      "description": "Global feedback for the website"
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Collection of promotional events"
+    },
+    "/sellers/{sellerId}": {
+      "schema": "Seller",
+      "description": "Collection of registered sellers"
+    }
+  }
+}
